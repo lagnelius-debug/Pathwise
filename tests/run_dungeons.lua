@@ -467,9 +467,9 @@ section("Dungeons: City of Dalaran and Dalaran's city quests")
 
 -- Issue #6: QuestieDB tags WoW Forever's Dalaran city quests (Unstable
 -- Magic for Archmage Celindra, A Taste of Home ...) with area 16560, the
--- dungeon's own (Power Overwhelming, The Grave Knight ...) with 16544. Only
--- 16544 is City of Dalaran: a city quest is an ordinary pickup in normal
--- mode and not one of the dungeon's.
+-- dungeon's own (Power Overwhelming, The Grave Knight ...) with 16544. A
+-- city quest stays an ordinary pickup, and out of the dungeon, even when
+-- tagged with 16544 (notQuests) - here Unstable Magic is.
 local forever = { Data = {}, Platform = { flavor = "Forever" } }
 assert(loadfile("./Data/Classic/Dungeons.lua"))("Pathwise", forever)
 local dalaran
@@ -479,14 +479,16 @@ end
 table.insert(Pathwise.Data.Dungeons, dalaran)
 local dalaranQuests = {
   [92489] = { name = "Power Overwhelming", requiredLevel = 1, questLevel = L, zoneOrSort = 16544, startedBy = { { 9801 } } },
-  [96603] = { name = "Unstable Magic", requiredLevel = 1, questLevel = L, zoneOrSort = 16560, startedBy = { { 9801 } } },
+  [96603] = { name = "Unstable Magic", requiredLevel = 1, questLevel = L, zoneOrSort = 16544, startedBy = { { 9801 } } },
+  [96609] = { name = "A Taste of Home", requiredLevel = 1, questLevel = L, zoneOrSort = 16560, startedBy = { { 9801 } } },
+  [96990] = { name = "Fel Grove Quest", requiredLevel = 1, questLevel = L, zoneOrSort = 16559, startedBy = { { 9801 } } },
 }
 local dGet, dAll, dNpc = LibQuestieDB.Quest.Get, LibQuestieDB.Quest.GetAllIds, LibQuestieDB.Npc.Get
 LibQuestieDB.Quest.Get = function(id, key)
   if dalaranQuests[id] then return dalaranQuests[id][key] end
   return dGet(id, key)
 end
-LibQuestieDB.Quest.GetAllIds = function() return { 92489, 96603 } end
+LibQuestieDB.Quest.GetAllIds = function() return { 92489, 96603, 96609, 96990 } end
 LibQuestieDB.Npc.Get = function(id, key)
   if id == 9801 then
     return ({ name = "Quest Giver", spawns = { [141] = { { 58, 41 } } } })[key]
@@ -497,15 +499,17 @@ QuestieData:ResetPickups()
 QuestieData:PickupsReady()
 WoW.RunTimers()
 local cityList = QuestieData:GetDungeonQuests(16544)
-check("City of Dalaran: Power Overwhelming (16544) is its quest, Unstable Magic (16560) isn't",
-  Has(cityList, 92489) and not Has(cityList, 96603))
+check("City of Dalaran: Power Overwhelming and Fel Grove's quest are its own; not the city's Unstable Magic, A Taste of Home",
+  Has(cityList, 92489) and Has(cityList, 96990) and not Has(cityList, 96603) and not Has(cityList, 96609))
+check("Unstable Magic: no dungeon quest, though tagged with City of Dalaran's area",
+  DungeonGuide.OfQuest(96603) == nil and DungeonGuide.OfQuest(92489) == dalaran)
 UpdateLog({})
-check("normal mode: Unstable Magic is an ordinary pickup, Power Overwhelming waits for dungeon mode",
-  Item("pickup:96603") ~= nil and Item("pickup:92489") == nil)
+check("normal mode: the city's quests are ordinary pickups, Power Overwhelming waits for dungeon mode",
+  Item("pickup:96603") ~= nil and Item("pickup:96609") ~= nil and Item("pickup:92489") == nil)
 DungeonGuide:SetDungeon(16544)
 UpdateLog({})
-check("City of Dalaran's dungeon mode: Power Overwhelming, not Unstable Magic",
-  Item("pickup:92489") ~= nil and Item("pickup:96603") == nil)
+check("City of Dalaran's dungeon mode: Power Overwhelming, not the city's quests",
+  Item("pickup:92489") ~= nil and Item("pickup:96603") == nil and Item("pickup:96609") == nil)
 check("City of Dalaran: eight bosses, the Shade of the Archmage at the end, in order with places",
   #dalaran.bosses == 8 and dalaran.bossOrder == nil and dalaran.bosses[1][1] == "Atrexis the Grave Knight"
   and DungeonGuide.Boss(dalaran, "Shade of the Archmage") == 8 and select(3, DungeonGuide.Boss(dalaran, "Fel Ancient")) ~= nil)

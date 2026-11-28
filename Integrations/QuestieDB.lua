@@ -968,8 +968,19 @@ local function ScanQuest(id, scan)
   -- also the ones an item starts. (Not repeatable ones like Dire Maul's
   -- tributes: they never count as done.)
   -- (Listed by ID: that dungeon. Else every dungeon of its area.)
+  -- (Not a dungeon whose data leaves it out: notQuests.)
   local listed = scan.questDungeons[id]
   local dungeons = listed and { listed } or scan.dungeonAreas[sort or 0]
+  local leftOut = scan.notDungeon[id]
+  if leftOut and dungeons then
+    local kept = {}
+    for _, dungeonID in ipairs(dungeons) do
+      if not leftOut[dungeonID] then
+        kept[#kept + 1] = dungeonID
+      end
+    end
+    dungeons = kept[1] and kept or nil
+  end
   local dungeon = dungeons and dungeons[1]
   for _, dungeonID in ipairs(dungeons or {}) do
     scan.dungeons[dungeonID] = scan.dungeons[dungeonID] or {}
@@ -1054,7 +1065,7 @@ function QuestieData:PickupsReady()
       -- Area ID -> the dungeon IDs there (several for Scarlet Monastery's
       -- wings), and quest ID -> dungeon ID for the ones the data lists, for
       -- the dungeon quests (Data/Classic/Dungeons.lua).
-      local dungeonAreas, questDungeons = {}, {}
+      local dungeonAreas, questDungeons, notDungeon = {}, {}, {}
       local function AddArea(area, id)
         dungeonAreas[area] = dungeonAreas[area] or {}
         table.insert(dungeonAreas[area], id)
@@ -1070,9 +1081,14 @@ function QuestieData:PickupsReady()
         for _, questID in ipairs(dungeon.quests or {}) do
           questDungeons[questID] = dungeon.id
         end
+        for _, questID in ipairs(dungeon.notQuests or {}) do
+          notDungeon[questID] = notDungeon[questID] or {}
+          notDungeon[questID][dungeon.id] = true
+        end
       end
       pickupScan = {
-        ids = ids, next = 1, list = {}, dungeonAreas = dungeonAreas, questDungeons = questDungeons, dungeons = {},
+        ids = ids, next = 1, list = {}, dungeonAreas = dungeonAreas, questDungeons = questDungeons, notDungeon = notDungeon,
+        dungeons = {},
         raceBit = raceBit,
         classBit = snapshot.classID and 2 ^ (snapshot.classID - 1),
       }

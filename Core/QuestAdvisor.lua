@@ -701,7 +701,6 @@ end
 function QuestAdvisor.ZoneWork(quests, pickups, level, greenRange, location, locate)
   local Travel = Pathwise:GetModule("Travel")
   local DungeonGuide = Pathwise:GetModule("DungeonGuide")
-  local QuestieData = Pathwise:GetModule("QuestieData")
   local Waypoints = Pathwise:GetModule("Waypoints")
   local work = {}
   local function Distance(target)
@@ -721,7 +720,7 @@ function QuestAdvisor.ZoneWork(quests, pickups, level, greenRange, location, loc
     local difficulty = QuestAdvisor.Difficulty(pickup.level, level, greenRange)
     local zone = Travel.ZoneGroup(pickup.target.mapID)
     local away = QuestAdvisor.PickupLeadsAway(pickup)
-    local inDungeon = DungeonGuide.Get(QuestieData:QuestInfo(pickup.questID, "zoneOrSort") or 0) ~= nil
+    local inDungeon = DungeonGuide.OfQuest(pickup.questID) ~= nil
     work[#work + 1] = { zone = zone, value = away and 0.2 or inDungeon and 0.3 or difficulty == "GREEN" and 0.6 or 1,
       distance = pickup.distance }
   end
@@ -1144,12 +1143,11 @@ end
 -- at the Wetlands excavation site). nil for other quests and steps.
 -- (Asked only when QuestieData:GetTarget found no turn-in.)
 function QuestAdvisor.DungeonTurnIn(quest, kind)
-  local QuestieData = Pathwise:GetModule("QuestieData")
   if kind ~= "turnIn" or not quest.questID then
     return nil
   end
   local DungeonGuide = Pathwise:GetModule("DungeonGuide")
-  local dungeon = DungeonGuide.Get(QuestieData:QuestInfo(quest.questID, "zoneOrSort") or 0)
+  local dungeon = DungeonGuide.OfQuest(quest.questID)
   if not dungeon then
     return nil
   end

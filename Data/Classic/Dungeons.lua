@@ -9,6 +9,7 @@ local addonName, Pathwise = ...
 --   wing       a wing's own name (Scarlet Monastery), for /pw dungeon
 --   quests     quest IDs that belong to it, besides the ones QuestieDB tags
 --              with its area (a wing: only these and the area's unlisted)
+--   notQuests  quest IDs tagged with its area that aren't its own
 --   alt        more area IDs its quests may be tagged with
 --   min, max   the usual level range
 --   faction    only listed for that faction (it's in their capital)
@@ -346,9 +347,10 @@ Pathwise.Data.Dungeons = {
 -- WoW Forever's new dungeons, added to the list there (in level order).
 -- Area IDs, entrances and instance IDs are from QuestieDB's Forever data
 -- (support/Forever/Zones/dungeons.lua, instanceIdToAreaId); the bosses are
--- the ones its Forever quests name. Not known yet: the order of the bosses
--- (bossOrder = false: listed without "Boss 2 of 5" and where) and the
--- official level ranges - these are estimated from the quests' levels.
+-- the ones its Forever quests name, unless a dungeon's comment names a
+-- source. bossOrder = false: the order isn't known (listed without "Boss
+-- 2 of 5" and where). Where no source is named, the level range is
+-- estimated from the quests' levels.
 if Pathwise.Platform.flavor == "Forever" then
   local forever = {
     {
@@ -436,21 +438,28 @@ if Pathwise.Platform.flavor == "Forever" then
     -- with a Tome of Dalaran. Levels 28-34 from the wiki (the end boss is
     -- 31, its quests 33). The entrance is the sewer grate on Dalaran's west
     -- wall (the wiki: [8, 61] in Alterac Mountains; QuestieDB's spot); the
-    -- Image of Archmage Modera in Silverpine Forest gives the key. Its city
-    -- quests (Unstable Magic, A Taste of Home ...) are tagged with area
-    -- 16560, not 16544, so they're ordinary quests.
+    -- Image of Archmage Modera in Silverpine Forest gives the key. Its
+    -- quests: the eight QuestieDB tags with 16544 (levels 33); its subzones
+    -- Dalaran and Fel Grove (16558, 16559: QuestieDB's subZoneToParentZone)
+    -- count too. Dalaran's city quests for levels 44-60 (Unstable Magic for
+    -- Archmage Celindra, A Taste of Home ...) are tagged 16560 there, which
+    -- isn't the dungeon's; notQuests keeps them ordinary quests should
+    -- QuestieDB tag them with 16544.
     {
       id = 16544, name = "City of Dalaran", min = 28, max = 34, instance = 2959,
+      alt = { 16558, 16559 },
+      quests = { 92456, 92457, 92458, 92489, 96984, 96986, 96987, 96988 },
+      notQuests = { 96602, 96603, 96609, 96812 },
       entrances = { { 36, 8.46, 59.21 } },
       bosses = {
         { "Atrexis the Grave Knight", "the Underbelly: the arena past three large pipes on the right after the bridge" },
-        { "Lyn the Ignored", "a side room off the Underbelly with a summoning circle (secret: needs a Tome of Dalaran)" },
+        { "Lyn the Ignored", "a side room off the Underbelly with a summoning circle (optional, secret: summoned with a Tome of Dalaran)" },
         { "Mana Devourer", "the Violet Hold, left from the sewer exit" },
         { "Arcane Anomaly", "where Krasus' Landing was, right of the Violet Hold" },
-        { "Fel Ancient", "Runeweaver Square, from the east - Magus Fansy Goodbringer lowers the barrier" },
+        { "Fel Ancient", "Runeweaver Square, from the east; Magus Fansy Goodbringer lowers the barrier" },
         { "Arcanic Enigma", "the Path of Renewal, counter-clockwise from Runeweaver Square, with two Mana Phantoms" },
         { "Unstable Sentinel", "a nook by the Magus Commerce Exchange, to the west" },
-        { "Shade of the Archmage", "the end: Archmage Modera on the Violet Citadel's steps opens a portal to it" },
+        { "Shade of the Archmage", "the end; Archmage Modera on the Violet Citadel's steps opens a portal to it" },
       },
     },
   }

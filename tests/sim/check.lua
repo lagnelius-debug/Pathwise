@@ -89,7 +89,7 @@ for _, item in ipairs(items) do
     local text = (item.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     local sort = H.Q(questID, "zoneOrSort") or 0
     local questLevel = H.Q(questID, "questLevel") or level
-    if not dungeonID and DG.Get(sort) then
+    if not dungeonID and DG.OfQuest(questID) then
       Fail("dungeon quest suggested in normal mode: " .. text)
     end
     if not dungeonID and QA.Difficulty(questLevel, level, greenRange) == "GREY" then
