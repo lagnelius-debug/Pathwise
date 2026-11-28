@@ -3,6 +3,20 @@
 Newest first. The release workflow uses the section for the version it
 publishes as the release notes.
 
+## 0.59.0
+
+- Dungeon mode on WoW Forever, City of Dalaran: its eight bosses in the
+  order of the intended path, each with where it is - Atrexis the Grave
+  Knight in the Underbelly, the secret Lyn the Ignored (summoned with a
+  Tome of Dalaran), Mana Devourer in the Violet Hold, Arcane Anomaly, the
+  Fel Ancient in Runeweaver Square, Arcanic Enigma, the Unstable Sentinel
+  and the Shade of the Archmage at the end, through Archmage Modera's
+  portal - from Warcraft Tavern and the Warcraft Wiki. Inside it, the
+  guide now goes boss by boss. Levels 28-34 (an estimate of 30-37 before).
+- Dalaran's city quests (Unstable Magic, A Taste of Home ...) stay
+  ordinary quests and never count as City of Dalaran's, even if QuestieDB
+  tags them with the dungeon. (Prepared by the nightly agent, issue #6.)
+
 ## 0.58.5
 
 - No change in the game: CLAUDE.md now points to the release skill
