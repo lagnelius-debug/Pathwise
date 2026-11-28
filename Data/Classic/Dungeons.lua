@@ -428,14 +428,29 @@ if Pathwise.Platform.flavor == "Forever" then
         { "Direhorn Matriarch" },
       },
     },
+    -- City of Dalaran: the eight bosses in the intended path of Warcraft
+    -- Tavern's guide, with its places (the Warcraft Wiki lists the same
+    -- eight; names as in QuestieDB: "Unstable Sentinel", not the guide's
+    -- "Sentry"). The guide: any order, as long as the Shade of the Archmage
+    -- in the Violet Citadel is last; Lyn the Ignored is secret, summoned
+    -- with a Tome of Dalaran. Levels 28-34 from the wiki (the end boss is
+    -- 31, its quests 33). The entrance is the sewer grate on Dalaran's west
+    -- wall (the wiki: [8, 61] in Alterac Mountains; QuestieDB's spot); the
+    -- Image of Archmage Modera in Silverpine Forest gives the key. Its city
+    -- quests (Unstable Magic, A Taste of Home ...) are tagged with area
+    -- 16560, not 16544, so they're ordinary quests.
     {
-      id = 16544, name = "City of Dalaran", min = 30, max = 37, instance = 2959,
+      id = 16544, name = "City of Dalaran", min = 28, max = 34, instance = 2959,
       entrances = { { 36, 8.46, 59.21 } },
-      bossOrder = false,
       bosses = {
-        { "Arcanic Enigma" },
-        { "Atrexis the Grave Knight" },
-        { "Shade of the Archmage" },
+        { "Atrexis the Grave Knight", "the Underbelly: the arena past three large pipes on the right after the bridge" },
+        { "Lyn the Ignored", "a side room off the Underbelly with a summoning circle (secret: needs a Tome of Dalaran)" },
+        { "Mana Devourer", "the Violet Hold, left from the sewer exit" },
+        { "Arcane Anomaly", "where Krasus' Landing was, right of the Violet Hold" },
+        { "Fel Ancient", "Runeweaver Square, from the east - Magus Fansy Goodbringer lowers the barrier" },
+        { "Arcanic Enigma", "the Path of Renewal, counter-clockwise from Runeweaver Square, with two Mana Phantoms" },
+        { "Unstable Sentinel", "a nook by the Magus Commerce Exchange, to the west" },
+        { "Shade of the Archmage", "the end: Archmage Modera on the Violet Citadel's steps opens a portal to it" },
       },
     },
   }

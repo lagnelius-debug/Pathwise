@@ -461,3 +461,58 @@ IsInInstance, GetInstanceInfo = nil, nil
 LibQuestieDB.Quest.Get, LibQuestieDB.Quest.GetAllIds = smGet, smAll
 QuestieData:ResetPickups()
 UpdateLog({})
+
+---------------------------------------------------------------------------
+section("Dungeons: City of Dalaran and Dalaran's city quests")
+
+-- Issue #6: QuestieDB tags WoW Forever's Dalaran city quests (Unstable
+-- Magic for Archmage Celindra, A Taste of Home ...) with area 16560, the
+-- dungeon's own (Power Overwhelming, The Grave Knight ...) with 16544. Only
+-- 16544 is City of Dalaran: a city quest is an ordinary pickup in normal
+-- mode and not one of the dungeon's.
+local forever = { Data = {}, Platform = { flavor = "Forever" } }
+assert(loadfile("./Data/Classic/Dungeons.lua"))("Pathwise", forever)
+local dalaran
+for _, entry in ipairs(forever.Data.Dungeons) do
+  if entry.id == 16544 then dalaran = entry end
+end
+table.insert(Pathwise.Data.Dungeons, dalaran)
+local dalaranQuests = {
+  [92489] = { name = "Power Overwhelming", requiredLevel = 1, questLevel = L, zoneOrSort = 16544, startedBy = { { 9801 } } },
+  [96603] = { name = "Unstable Magic", requiredLevel = 1, questLevel = L, zoneOrSort = 16560, startedBy = { { 9801 } } },
+}
+local dGet, dAll, dNpc = LibQuestieDB.Quest.Get, LibQuestieDB.Quest.GetAllIds, LibQuestieDB.Npc.Get
+LibQuestieDB.Quest.Get = function(id, key)
+  if dalaranQuests[id] then return dalaranQuests[id][key] end
+  return dGet(id, key)
+end
+LibQuestieDB.Quest.GetAllIds = function() return { 92489, 96603 } end
+LibQuestieDB.Npc.Get = function(id, key)
+  if id == 9801 then
+    return ({ name = "Quest Giver", spawns = { [141] = { { 58, 41 } } } })[key]
+  end
+  return dNpc(id, key)
+end
+QuestieData:ResetPickups()
+QuestieData:PickupsReady()
+WoW.RunTimers()
+local cityList = QuestieData:GetDungeonQuests(16544)
+check("City of Dalaran: Power Overwhelming (16544) is its quest, Unstable Magic (16560) isn't",
+  Has(cityList, 92489) and not Has(cityList, 96603))
+UpdateLog({})
+check("normal mode: Unstable Magic is an ordinary pickup, Power Overwhelming waits for dungeon mode",
+  Item("pickup:96603") ~= nil and Item("pickup:92489") == nil)
+DungeonGuide:SetDungeon(16544)
+UpdateLog({})
+check("City of Dalaran's dungeon mode: Power Overwhelming, not Unstable Magic",
+  Item("pickup:92489") ~= nil and Item("pickup:96603") == nil)
+check("City of Dalaran: eight bosses, the Shade of the Archmage at the end, in order with places",
+  #dalaran.bosses == 8 and dalaran.bossOrder == nil and dalaran.bosses[1][1] == "Atrexis the Grave Knight"
+  and DungeonGuide.Boss(dalaran, "Shade of the Archmage") == 8 and select(3, DungeonGuide.Boss(dalaran, "Fel Ancient")) ~= nil)
+DungeonGuide:SetDungeon(nil)
+LibQuestieDB.Quest.Get, LibQuestieDB.Quest.GetAllIds, LibQuestieDB.Npc.Get = dGet, dAll, dNpc
+for i, entry in ipairs(Pathwise.Data.Dungeons) do
+  if entry == dalaran then table.remove(Pathwise.Data.Dungeons, i) break end
+end
+QuestieData:ResetPickups()
+UpdateLog({})
