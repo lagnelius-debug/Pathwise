@@ -372,8 +372,10 @@ if Pathwise.Platform.flavor == "Forever" then
     -- spot; Warcraft Tavern: 72.4, 11.6). Its quests: those QuestieDB tags
     -- with 16611 and its subzones (King's Alley, Lordaeron Graveyard,
     -- Lordamere Overlook, Market Street: QuestieDB's subZoneToParentZone),
-    -- but the last three of the Unending Torment chain, done in the
-    -- Undercity for Master Apothecary Faranell.
+    -- but the parts of the Unending Torment chain after the first that it
+    -- tags with 16611 (97289, 97291, 97292; 97290 is tagged Undercity):
+    -- done in the Undercity for Master Apothecary Faranell, who hands over
+    -- the Head of the Baron for the second.
     {
       id = 16611, name = "Ruins of Lordaeron", min = 15, max = 22, instance = 2999,
       alt = { 16612, 16614, 16615, 16617 },

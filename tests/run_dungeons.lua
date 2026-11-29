@@ -515,9 +515,9 @@ check("City of Dalaran: eight bosses, the Shade of the Archmage at the end, in o
   and DungeonGuide.Boss(dalaran, "Shade of the Archmage") == 8 and select(3, DungeonGuide.Boss(dalaran, "Fel Ancient")) ~= nil)
 DungeonGuide:SetDungeon(nil)
 
--- Issue #7: Ruins of Lordaeron. QuestieDB tags the whole Unending Torment
--- chain with the dungeon; its first part (the Abominable Head, from the
--- Baron) is the dungeon's, the last three are done in the Undercity.
+-- Issue #7: Ruins of Lordaeron. QuestieDB tags most of the Unending
+-- Torment chain with the dungeon; its first part (the Abominable Head, from
+-- the Baron) is the dungeon's, the later ones are done in the Undercity.
 -- A quest tagged with a subzone (King's Alley) is the dungeon's too.
 local ruins
 for _, entry in ipairs(forever.Data.Dungeons) do
@@ -535,6 +535,8 @@ local ruinsList = QuestieData:GetDungeonQuests(16611)
 check("Ruins of Lordaeron: Unending Torment's first part and King's Alley's quest are its own, the Undercity part isn't",
   Has(ruinsList, 97288) and Has(ruinsList, 97300) and not Has(ruinsList, 97291))
 UpdateLog({})
+check("DungeonGuide.OfQuest agrees: a subzone's quest is the dungeon's, the Undercity part isn't",
+  DungeonGuide.OfQuest(97288) == ruins and DungeonGuide.OfQuest(97300) == ruins and DungeonGuide.OfQuest(97291) == nil)
 check("normal mode: Unending Torment in the Undercity is an ordinary pickup, the dungeon's part waits",
   Item("pickup:97291") ~= nil and Item("pickup:97288") == nil)
 

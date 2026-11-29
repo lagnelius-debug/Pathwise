@@ -51,11 +51,21 @@ function DungeonGuide.Get(id)
   return wing
 end
 
--- The dungeon a quest belongs to by its area (QuestieDB's zoneOrSort), or
--- nil - also when the dungeon's data leaves the quest out (notQuests).
+-- The dungeon a quest belongs to by its area (QuestieDB's zoneOrSort, the
+-- dungeon's or one of its alt areas, as the quest scan has it), or nil -
+-- also when the dungeon's data leaves the quest out (notQuests).
 function DungeonGuide.OfQuest(questID)
-  local sort = Pathwise:GetModule("QuestieData"):QuestInfo(questID, "zoneOrSort")
-  local dungeon = DungeonGuide.Get(sort or 0)
+  local sort = Pathwise:GetModule("QuestieData"):QuestInfo(questID, "zoneOrSort") or 0
+  local dungeon = DungeonGuide.Get(sort)
+  if not dungeon then
+    for _, entry in ipairs(Data.Dungeons) do
+      for _, alt in ipairs(entry.alt or {}) do
+        if alt == sort then
+          dungeon = dungeon or entry
+        end
+      end
+    end
+  end
   for _, id in ipairs(dungeon and dungeon.notQuests or {}) do
     if id == questID then
       return nil
