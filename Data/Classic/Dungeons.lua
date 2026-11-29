@@ -361,13 +361,31 @@ if Pathwise.Platform.flavor == "Forever" then
         { "Durgen Dirgehammer" },
       },
     },
+    -- Ruins of Lordaeron: the six bosses in the order of Warcraft Tavern's
+    -- walkthrough, with its places (the Warcraft Wiki lists the same, with
+    -- Rath'mael the end boss, and the rare Lordaeron Captain, left out
+    -- here). Viktor the Vile and The Abandoned are optional encounters,
+    -- started at a fireplace and a statue after waves of undead. Edward
+    -- Heartweaver isn't a boss: his body is found in the graveyard after
+    -- Rath'mael (A Frightened Request). Levels 15-22 from both. The
+    -- entrance is up the stairs left of the Undercity's front gate (QuestieDB's
+    -- spot; Warcraft Tavern: 72.4, 11.6). Its quests: those QuestieDB tags
+    -- with 16611 and its subzones (King's Alley, Lordaeron Graveyard,
+    -- Lordamere Overlook, Market Street: QuestieDB's subZoneToParentZone),
+    -- but the last three of the Unending Torment chain, done in the
+    -- Undercity for Master Apothecary Faranell.
     {
-      id = 16611, name = "Ruins of Lordaeron", min = 18, max = 25, instance = 2999,
+      id = 16611, name = "Ruins of Lordaeron", min = 15, max = 22, instance = 2999,
+      alt = { 16612, 16614, 16615, 16617 },
+      notQuests = { 97289, 97291, 97292 },
       entrances = { { 1497, 72.48, 11.33 } },
-      bossOrder = false,
       bosses = {
-        { "Rath'mael" },
-        { "The Baron" },
+        { "Witherfang", "patrolling the spider area: down the stairs to the east, through the window on the right" },
+        { "The Baron", "an arena to the west, off the way south along the left wall" },
+        { "Viktor the Vile", "a burned-down house past the graveyard; its fireplace starts waves of undead (optional)" },
+        { "The Abandoned", "a statue with glowing eyes in the courtyard past the graveyard; waves of undead first (optional)" },
+        { "Bjork", "up a narrow staircase, then right and through a large window" },
+        { "Rath'mael", "the end; a fenced-off summoning circle in the graveyard" },
       },
     },
     -- Excavation Site: Wetlands: the bosses in order with their places from

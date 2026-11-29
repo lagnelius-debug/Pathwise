@@ -514,9 +514,34 @@ check("City of Dalaran: eight bosses, the Shade of the Archmage at the end, in o
   #dalaran.bosses == 8 and dalaran.bossOrder == nil and dalaran.bosses[1][1] == "Atrexis the Grave Knight"
   and DungeonGuide.Boss(dalaran, "Shade of the Archmage") == 8 and select(3, DungeonGuide.Boss(dalaran, "Fel Ancient")) ~= nil)
 DungeonGuide:SetDungeon(nil)
+
+-- Issue #7: Ruins of Lordaeron. QuestieDB tags the whole Unending Torment
+-- chain with the dungeon; its first part (the Abominable Head, from the
+-- Baron) is the dungeon's, the last three are done in the Undercity.
+-- A quest tagged with a subzone (King's Alley) is the dungeon's too.
+local ruins
+for _, entry in ipairs(forever.Data.Dungeons) do
+  if entry.id == 16611 then ruins = entry end
+end
+table.insert(Pathwise.Data.Dungeons, ruins)
+dalaranQuests[97288] = { name = "Unending Torment", requiredLevel = 1, questLevel = L, zoneOrSort = 16611, startedBy = { { 9801 } } }
+dalaranQuests[97291] = { name = "Unending Torment", requiredLevel = 1, questLevel = L, zoneOrSort = 16611, startedBy = { { 9801 } } }
+dalaranQuests[97300] = { name = "King's Alley Quest", requiredLevel = 1, questLevel = L, zoneOrSort = 16612, startedBy = { { 9801 } } }
+LibQuestieDB.Quest.GetAllIds = function() return { 97288, 97291, 97300 } end
+QuestieData:ResetPickups()
+QuestieData:PickupsReady()
+WoW.RunTimers()
+local ruinsList = QuestieData:GetDungeonQuests(16611)
+check("Ruins of Lordaeron: Unending Torment's first part and King's Alley's quest are its own, the Undercity part isn't",
+  Has(ruinsList, 97288) and Has(ruinsList, 97300) and not Has(ruinsList, 97291))
+UpdateLog({})
+check("normal mode: Unending Torment in the Undercity is an ordinary pickup, the dungeon's part waits",
+  Item("pickup:97291") ~= nil and Item("pickup:97288") == nil)
+
 LibQuestieDB.Quest.Get, LibQuestieDB.Quest.GetAllIds, LibQuestieDB.Npc.Get = dGet, dAll, dNpc
-for i, entry in ipairs(Pathwise.Data.Dungeons) do
-  if entry == dalaran then table.remove(Pathwise.Data.Dungeons, i) break end
+for i = #Pathwise.Data.Dungeons, 1, -1 do
+  local entry = Pathwise.Data.Dungeons[i]
+  if entry == dalaran or entry == ruins then table.remove(Pathwise.Data.Dungeons, i) end
 end
 QuestieData:ResetPickups()
 UpdateLog({})

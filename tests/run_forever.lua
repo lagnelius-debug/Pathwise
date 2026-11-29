@@ -356,6 +356,13 @@ check("Excavation Site: Wetlands: four bosses in order, the Relic Guardian the e
   and excavation.bosses[4][2] ~= nil)
 check("The Drowned City: boss steps say which boss of six and where", drowned
   and DungeonGuide.Boss(drowned, "Captain Dreadrise") == 3 and select(2, DungeonGuide.Boss(drowned, "Zul'Alai")) == 6)
+-- (Issue #7: Ruins of Lordaeron's bosses, from Warcraft Tavern and the
+-- Warcraft Wiki: Witherfang first, Rath'mael the end; levels 15-22.)
+local ruins = names["Ruins of Lordaeron"]
+check("Ruins of Lordaeron: six bosses in order with places, Witherfang first, Rath'mael the end, levels 15-22",
+  ruins and #ruins.bosses == 6 and ruins.bossOrder == nil and ruins.bosses[1][1] == "Witherfang"
+  and DungeonGuide.Boss(ruins, "Rath'mael") == 6 and select(3, DungeonGuide.Boss(ruins, "The Baron")) ~= nil
+  and ruins.min == 15 and ruins.max == 22)
 IsInInstance = function() return true, "party" end
 GetInstanceInfo = function() return "Ruins of Lordaeron", "party", 1, "Normal", 5, 0, false, 2999 end
 check("inside the Ruins of Lordaeron: known by its instance", DungeonGuide:GetInside() == names["Ruins of Lordaeron"])
