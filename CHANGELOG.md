@@ -3,6 +3,21 @@
 Newest first. The release workflow uses the section for the version it
 publishes as the release notes.
 
+## 0.60.0
+
+- Dungeon mode on WoW Forever, Ruins of Lordaeron: its six bosses in the
+  order of the walkthrough, each with where it is - Witherfang in the
+  spider area (she was missing), The Baron's arena, the optional Viktor
+  the Vile and The Abandoned (started at a fireplace and a statue past the
+  graveyard), Bjork, and Rath'mael at the end in the graveyard - from
+  Warcraft Tavern and the Warcraft Wiki. Inside it, the guide now goes
+  boss by boss. Levels 15-22 (an estimate of 18-25 before).
+- Ruins of Lordaeron: the later parts of Unending Torment, done in the
+  Undercity for Master Apothecary Faranell, are ordinary quests now
+  instead of waiting for dungeon mode; quests in its streets (King's
+  Alley, Market Street ...) count as the dungeon's, also for City of
+  Dalaran's. (Prepared by the nightly agent, issue #7.)
+
 ## 0.59.0
 
 - Dungeon mode on WoW Forever, City of Dalaran: its eight bosses in the
