@@ -347,25 +347,28 @@ Pathwise.Data.Dungeons = {
 -- WoW Forever's new dungeons, added to the list there (in level order).
 -- Area IDs, entrances and instance IDs are from QuestieDB's Forever data
 -- (support/Forever/Zones/dungeons.lua, instanceIdToAreaId); the bosses are
--- the ones its Forever quests name, unless a dungeon's comment names a
--- source. bossOrder = false: the order isn't known (listed without "Boss
--- 2 of 5" and where). Where no source is named, the level range is
+-- the ones its Forever quests name - unless a dungeon's comment names
+-- another source for these or its levels. bossOrder = false: the order
+-- isn't known (listed without "Boss 2 of 5" and where). Where no source is
+-- named, the level range is
 -- estimated from the quests' levels.
 if Pathwise.Platform.flavor == "Forever" then
   local forever = {
     -- The Hall of Thanes, beneath Old Ironforge: the four bosses in order
     -- with their places from Warcraft Tavern's guide (the Warcraft Wiki lists
     -- the same four in the same order, Durgen Dirgehammer the end boss).
-    -- Faldrim Anvilmar is "the spirit of Anvilmar" of The Restless Dead.
-    -- Levels 13-18 from the wiki (Warcraft Tavern: 13-20). The entrance: the
-    -- stairs down by Deliana, off the Great Forge by the High Seat (the
-    -- wiki: [44.0, 51.8]; Warcraft Tavern: 43.5, 52.0); QuestieDB's spot
-    -- (27.63, 47.83) is down there, not where the way in starts. Alliance:
-    -- Horde can go in, but both say it's hard to reach in the middle of
-    -- Ironforge, and its quests are the Alliance's.
+    -- Faldrim Anvilmar is likely "the spirit of Anvilmar" of The Restless
+    -- Dead (no quest in QuestieDB names him, so the guide inside has no step
+    -- for him yet). Levels 13-18 from the wiki (Warcraft Tavern: 13-20). The
+    -- entrance is QuestieDB's spot, by the Hall's own quest givers (Thom
+    -- Filch, "just outside the dungeon"); the way down starts at the stairs
+    -- by Deliana, off the Great Forge by the High Seat (the wiki: [44.0,
+    -- 51.8]; Warcraft Tavern: 43.5, 52.0). Listed for the Alliance only: a
+    -- Horde character could get in, but both sources call it hard to reach
+    -- in the middle of Ironforge, and all its quests are the Alliance's.
     {
       id = 16919, name = "The Hall of Thanes", min = 13, max = 18, faction = "Alliance", instance = 3065,
-      entrances = { { 1537, 44.0, 51.8 } },
+      entrances = { { 1537, 27.63, 47.83 } },
       bosses = {
         { "Faldrim Anvilmar", "circling the tomb in Anvilmar's Rest" },
         { "Magmatus", "a natural cavern down the tunnel from Anvilmar's Rest's south-east corridor, with a Dark Iron Summoner" },

@@ -364,14 +364,14 @@ check("Ruins of Lordaeron: six bosses in order with places, Witherfang first, Ra
   and DungeonGuide.Boss(ruins, "Rath'mael") == 6 and select(3, DungeonGuide.Boss(ruins, "The Baron")) ~= nil
   and ruins.min == 15 and ruins.max == 22)
 -- (Issue #8: The Hall of Thanes' bosses, from Warcraft Tavern and the
--- Warcraft Wiki; the entrance at the stairs by the High Seat; Alliance.)
+-- Warcraft Wiki; QuestieDB's entrance, by its quest givers; Alliance.)
 local thanes = names["The Hall of Thanes"]
 check("The Hall of Thanes: four bosses in order with places, Faldrim Anvilmar first, Durgen Dirgehammer the end",
   thanes and #thanes.bosses == 4 and thanes.bossOrder == nil and thanes.bosses[1][1] == "Faldrim Anvilmar"
   and DungeonGuide.Boss(thanes, "Durgen Dirgehammer") == 4 and select(3, DungeonGuide.Boss(thanes, "Magmatus")) ~= nil)
-check("The Hall of Thanes: levels 13-18, Alliance, the entrance by the High Seat (44, 51.8)", thanes
+check("The Hall of Thanes: levels 13-18, Alliance, QuestieDB's entrance", thanes
   and thanes.min == 13 and thanes.max == 18 and thanes.faction == "Alliance"
-  and thanes.entrances[1][1] == 1537 and thanes.entrances[1][2] == 44.0 and thanes.entrances[1][3] == 51.8)
+  and thanes.entrances[1][1] == 1537 and thanes.entrances[1][2] == 27.63 and thanes.entrances[1][3] == 47.83)
 IsInInstance = function() return true, "party" end
 GetInstanceInfo = function() return "Ruins of Lordaeron", "party", 1, "Normal", 5, 0, false, 2999 end
 check("inside the Ruins of Lordaeron: known by its instance", DungeonGuide:GetInside() == names["Ruins of Lordaeron"])
