@@ -3,6 +3,17 @@
 Newest first. The release workflow uses the section for the version it
 publishes as the release notes.
 
+## 0.61.0
+
+- Dungeon mode on WoW Forever, The Hall of Thanes: its four bosses in
+  order, each with where it is - Faldrim Anvilmar circling the tomb in
+  Anvilmar's Rest, Magmatus in the cavern beyond, the golem Plunder in the
+  hallway, and Durgen Dirgehammer at the end in the Reliquary of Kings -
+  from Warcraft Tavern and the Warcraft Wiki. Inside it, the guide now
+  goes boss by boss. Levels 13-18 (an estimate of 12-18 before). The way
+  in is down the stairs by the High Seat. (Prepared by the nightly agent,
+  issue #8.)
+
 ## 0.60.0
 
 - Dungeon mode on WoW Forever, Ruins of Lordaeron: its six bosses in the
