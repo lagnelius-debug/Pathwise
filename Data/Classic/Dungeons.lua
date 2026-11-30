@@ -350,8 +350,7 @@ Pathwise.Data.Dungeons = {
 -- the ones its Forever quests name - unless a dungeon's comment names
 -- another source for these or its levels. bossOrder = false: the order
 -- isn't known (listed without "Boss 2 of 5" and where). Where no source is
--- named, the level range is
--- estimated from the quests' levels.
+-- named, the level range is estimated from the quests' levels.
 if Pathwise.Platform.flavor == "Forever" then
   local forever = {
     -- The Hall of Thanes, beneath Old Ironforge: the four bosses in order
