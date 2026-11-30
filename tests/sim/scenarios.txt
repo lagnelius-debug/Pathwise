@@ -82,7 +82,7 @@ Horde 47 1425 0.78 0.80 fresh
 Horde 47 1425 0.78 0.80 busy
 Horde 47 1425 0.78 0.80 turnin
 # Dungeon mode, from Stormwind (Alliance) or Orgrimmar (Horde).
-Alliance 12 1453 0.6 0.6 dungeon:16919
+Alliance 13 1453 0.6 0.6 dungeon:16919
 Horde 13 1454 0.5 0.5 dungeon:2437
 Alliance 17 1453 0.6 0.6 dungeon:718
 Horde 17 1454 0.5 0.5 dungeon:718

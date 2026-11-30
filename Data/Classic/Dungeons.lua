@@ -353,12 +353,24 @@ Pathwise.Data.Dungeons = {
 -- estimated from the quests' levels.
 if Pathwise.Platform.flavor == "Forever" then
   local forever = {
+    -- The Hall of Thanes, beneath Old Ironforge: the four bosses in order
+    -- with their places from Warcraft Tavern's guide (the Warcraft Wiki lists
+    -- the same four in the same order, Durgen Dirgehammer the end boss).
+    -- Faldrim Anvilmar is "the spirit of Anvilmar" of The Restless Dead.
+    -- Levels 13-18 from the wiki (Warcraft Tavern: 13-20). The entrance: the
+    -- stairs down by Deliana, off the Great Forge by the High Seat (the
+    -- wiki: [44.0, 51.8]; Warcraft Tavern: 43.5, 52.0); QuestieDB's spot
+    -- (27.63, 47.83) is down there, not where the way in starts. Alliance:
+    -- Horde can go in, but both say it's hard to reach in the middle of
+    -- Ironforge, and its quests are the Alliance's.
     {
-      id = 16919, name = "The Hall of Thanes", min = 12, max = 18, faction = "Alliance", instance = 3065,
-      entrances = { { 1537, 27.63, 47.83 } },
-      bossOrder = false,
+      id = 16919, name = "The Hall of Thanes", min = 13, max = 18, faction = "Alliance", instance = 3065,
+      entrances = { { 1537, 44.0, 51.8 } },
       bosses = {
-        { "Durgen Dirgehammer" },
+        { "Faldrim Anvilmar", "circling the tomb in Anvilmar's Rest" },
+        { "Magmatus", "a natural cavern down the tunnel from Anvilmar's Rest's south-east corridor, with a Dark Iron Summoner" },
+        { "Plunder", "a stone golem patrolling the hallway to the last room" },
+        { "Durgen Dirgehammer", "the end; patrolling the middle of the Reliquary of Kings with two Lesser Stone Golems" },
       },
     },
     -- Ruins of Lordaeron: the six bosses in the order of Warcraft Tavern's
