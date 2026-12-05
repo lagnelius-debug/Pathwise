@@ -1,14 +1,15 @@
 <Bindings>
   <!-- Loaded by the client automatically (not listed in the TOC). Names and
        header text: BINDING_NAME_PATHWISE_* / BINDING_HEADER_PATHWISE in
-       Locales/enUS.lua. -->
+       Locales/enUS.lua. Only the first binding names the header: WoW Forever
+       warns when a header is given more than once. -->
   <Binding name="PATHWISE_TOGGLE" header="PATHWISE" category="ADDONS">
     PathwiseBinding_Toggle()
   </Binding>
-  <Binding name="PATHWISE_NEXT" header="PATHWISE" category="ADDONS">
+  <Binding name="PATHWISE_NEXT" category="ADDONS">
     PathwiseBinding_Next()
   </Binding>
-  <Binding name="PATHWISE_DUNGEON" header="PATHWISE" category="ADDONS">
+  <Binding name="PATHWISE_DUNGEON" category="ADDONS">
     PathwiseBinding_Dungeon()
   </Binding>
 </Bindings>

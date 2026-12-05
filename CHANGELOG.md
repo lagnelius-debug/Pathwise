@@ -3,6 +3,14 @@
 Newest first. The release workflow uses the section for the version it
 publishes as the release notes.
 
+## 0.61.1
+
+- WoW Forever no longer warns "Binding header PATHWISE was attempted to be
+  loaded more than once" at login. Bindings.xml named the Pathwise header
+  on all three key bindings; it now names it only on the first, and the
+  bindings stay under the same Pathwise heading in Key Bindings. Thanks to
+  Luna on CurseForge for the report and the fix.
+
 ## 0.61.0
 
 - Dungeon mode on WoW Forever, The Hall of Thanes: its four bosses in

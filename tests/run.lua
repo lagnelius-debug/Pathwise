@@ -46,6 +46,16 @@ check("the Forever platform right after the Classic one", ReadFile("./Pathwise_V
   :find("Platform\\Platform_Classic.lua\r?\nPlatform\\Platform_Forever.lua") ~= nil)
 check("Classic Era: Platform_Forever.lua loaded but stays out", Pathwise.Platform.flavor == "Classic"
   and select(1, Pathwise.Platform.MapPoint(1453, 0.75, 0.28)) == 0.75)
+do
+  local bindings = ReadFile("./Bindings.xml")
+  local _, headers = bindings:gsub('header="', "")
+  local first = bindings:match("<Binding [^>]*>")
+  check("Bindings.xml names its header once, on the first binding (Forever warns otherwise)",
+    headers == 1 and first:find('header="PATHWISE"', 1, true) ~= nil)
+  for _, name in ipairs({ "TOGGLE", "NEXT", "DUNGEON" }) do
+    check("Bindings.xml binds PATHWISE_" .. name, bindings:find('name="PATHWISE_' .. name .. '"', 1, true) ~= nil)
+  end
+end
 check("namespace has Platform", Pathwise.Platform ~= nil)
 check("slash command bound", SlashCmdList.PATHWISE ~= nil and SLASH_PATHWISE2 == "/pw")
 
