@@ -328,6 +328,7 @@ function Platform.GetQuestLog()
       }
     end
   end
+  Platform.AddQuestTimers(quests)
   return quests, collapsedHeaders
 end
 

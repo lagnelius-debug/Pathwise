@@ -376,7 +376,7 @@ function QuestAdvisor.CombineNearby(items)
 
   local candidates, result = {}, {}
   for _, item in ipairs(items) do
-    if item.kind == "do" and item.target and item.priority >= P.QUEST_ELSEWHERE then
+    if item.kind == "do" and item.target and item.priority >= P.QUEST_ELSEWHERE and not item.timed then
       candidates[#candidates + 1] = item
     else
       result[#result + 1] = item
@@ -591,10 +591,25 @@ function QuestAdvisor.Plan(quests, playerLevel, greenRange, location, locate, pi
     if distance and priority >= P.QUEST_ELSEWHERE then
       text = text .. string.format(L.QA_DISTANCE, Pathwise.FormatDistance(distance))
     end
+    -- A timed quest under way: straight there, before anything else
+    -- (reported: Scalding Mornbrew Delivery - five minutes to Anvilmar, and
+    -- its turn-in waited while there were troggs to kill close by).
+    local timed = quest.timeLeft ~= nil and not quest.failed
+    if timed then
+      priority = P.QUEST_TIMED
+      text = string.format(QuestAdvisor.IsReady(quest) and L.QA_TIMED_TURN_IN or L.QA_TIMED_DO, name)
+      if distance then
+        text = text .. string.format(L.QA_DISTANCE, Pathwise.FormatDistance(distance))
+      end
+      detail[#detail + 1] = L.QA_TIMED_DETAIL
+    end
 
     items[#items + 1] = {
       id = "quest:" .. tostring(quest.questID or quest.title),
       priority = priority,
+      -- (Never grouped with other quests, and no "on the way" hints: they
+      -- would hold the player up.)
+      timed = timed or nil,
       text = text,
       detail = detail,
       target = target,
@@ -639,7 +654,13 @@ function QuestAdvisor.Plan(quests, playerLevel, greenRange, location, locate, pi
       -- Turned in in another zone (e.g. "Flight to Auberdine"): taking it
       -- leads away, so it waits until the steps in this zone are done.
       local leadsAway = QuestAdvisor.PickupLeadsAway(pickup)
-      if leadsAway then
+      local limit = QuestAdvisor.TimeLimit(pickup.questID)
+      if limit then
+        local finish = pickup.finishPoint
+        detail[#detail + 1] = finish and finish.npcName
+          and string.format(L.QA_PICKUP_TIMED, math.ceil(limit / 60), finish.npcName)
+          or string.format(L.QA_PICKUP_TIMED_ANY, math.ceil(limit / 60))
+      elseif leadsAway then
         local finish = pickup.finishPoint
         local finishMap = pickup.finishMapID or (finish and finish.mapID)
         local mapName = finishMap and Platform.GetMapName(finishMap) or "?"
@@ -650,7 +671,8 @@ function QuestAdvisor.Plan(quests, playerLevel, greenRange, location, locate, pi
         detail[#detail + 1] = pickup.note
       end
       local priority = (near and not leadsAway) and P.QUEST_NEAR or P.QUEST_FAR
-      if pickup.questline then
+      -- (A timed one waits even on the questline.)
+      if pickup.questline and not limit then
         priority = P.QUEST_CHAIN
         detail[#detail + 1] = L.QA_QUESTLINE_NEXT
       end
@@ -796,6 +818,12 @@ function QuestAdvisor.PickupLeadsAway(pickup)
   if pickup.leadsAway ~= nil then
     return pickup.leadsAway
   end
+  -- A timed quest waits the same way: picked up last, the player can go
+  -- straight to its end.
+  if QuestAdvisor.TimeLimit(pickup.questID) then
+    pickup.leadsAway = true
+    return true
+  end
   local Travel = Pathwise:GetModule("Travel")
   local away = false
   if pickup.target and pickup.finishMapID then
@@ -809,6 +837,17 @@ function QuestAdvisor.PickupLeadsAway(pickup)
   end
   pickup.leadsAway = away
   return away
+end
+
+-- Timed quests (Data/Classic/TimedQuests.lua, and the ones seen with a
+-- timer running, Pathwise.db.timedQuests): the seconds allowed, or nil.
+function QuestAdvisor.TimeLimit(questID)
+  if not questID then
+    return nil
+  end
+  local known = Pathwise.Data.TimedQuests
+  local learned = Pathwise.db and Pathwise.db.timedQuests
+  return known and known[questID] or learned and learned[questID] or nil
 end
 
 -- The pickups to suggest (pool: nearest first): the close ones and the
@@ -927,7 +966,7 @@ function QuestAdvisor.AddOnTheWay(items, location)
   local corridor = QuestAdvisor.ON_THE_WAY_YARDS * QuestAdvisor.ON_THE_WAY_YARDS
   for _, item in ipairs(items) do
     local target = item.target
-    if target and item.priority >= P.QUEST_ELSEWHERE then
+    if target and item.priority >= P.QUEST_ELSEWHERE and not item.timed then
       local c, n1, w1 = Waypoints.ToWorld(target.mapID, target.x, target.y)
       local dn, dw = (n1 or 0) - n0, (w1 or 0) - w0
       local length = math.sqrt(dn * dn + dw * dw)
@@ -1225,6 +1264,10 @@ function QuestAdvisor:IsSuggested(questID, title)
   if questID and Pathwise:GetModule("ClassQuests"):Suggests(questID) then
     return true
   end
+  -- A timed quest starts its clock when taken: only the player decides when.
+  if QuestAdvisor.TimeLimit(questID) then
+    return false
+  end
   local level = Pathwise:GetModule("Character"):GetSnapshot().level or 1
   local ctx = PickupContext(Platform.GetQuestLog(), level, Platform.GetQuestGreenRange(level))
   local QuestieData = Pathwise:GetModule("QuestieData")
@@ -1431,6 +1474,15 @@ function QuestAdvisor:Update()
   local level = snapshot.level or 1
   local log, collapsedHeaders = Platform.GetQuestLog()
   lastLogSignature = QuestAdvisor.LogSignature(log)
+  -- (Timed quests seen are remembered for the account: the next character
+  -- is told before taking one.)
+  Pathwise.db.timedQuests = Pathwise.db.timedQuests or {}
+  for _, quest in ipairs(log) do
+    if quest.questID and quest.timeLeft then
+      local learned = Pathwise.db.timedQuests
+      learned[quest.questID] = math.max(learned[quest.questID] or 0, math.ceil(quest.timeLeft))
+    end
+  end
   -- (The kept spawns of quests that left the log go.)
   local inLog = {}
   for _, quest in ipairs(log) do

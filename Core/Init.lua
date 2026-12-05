@@ -40,6 +40,7 @@ local DB_DEFAULTS = {
   hearthTips = true,            -- suggest moving the hearthstone (/pw hearth)
   flightTimer = true,           -- countdown bar under the To-do window while flying
   flightTimes = {},             -- learned flight times: ["From > To"] = seconds
+  timedQuests = {},             -- learned timed quests: [questID] = seconds allowed (Core/QuestAdvisor.lua)
   updateReminder = true,        -- say when a newer Pathwise is out (heard from the group or guild)
   corpseArrow = true,           -- after dying, the arrow leads to the body (Core/Corpse.lua)
   actionBarRanks = true,        -- a new spell rank replaces the old one on the action bars

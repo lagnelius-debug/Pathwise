@@ -632,6 +632,24 @@ function GetQuestLogTitle(i)
   if e.header then return e.title, 0, 0, true, e.collapsed or false end
   return e.title, e.level, e.group or 0, false, false, e.complete, 0, e.questID
 end
+-- Timed quests: an entry's `timer` (seconds left), as the game's quest timer
+-- list gives it.
+function GetQuestTimers()
+  local timers = {}
+  for _, e in ipairs(WoW.questLog) do
+    if e.timer then timers[#timers + 1] = e.timer end
+  end
+  return unpack(timers)
+end
+function GetQuestIndexForTimer(n)
+  local count = 0
+  for i, e in ipairs(WoW.questLog) do
+    if e.timer then
+      count = count + 1
+      if count == n then return i end
+    end
+  end
+end
 function GetNumQuestLeaderBoards(i)
   local e = WoW.questLog[i]
   return e and e.objectives and #e.objectives or 0

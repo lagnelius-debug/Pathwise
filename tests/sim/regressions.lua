@@ -1,7 +1,7 @@
 -- Reported cases, with real data (tests/sim/run.sh). Each runs in a process
 -- of its own:  lua5.1 tests/sim/regressions.lua [case]  (no case: all).
 
-local CASES = { "desolace_questline", "stv_questline", "westfall_chain", "sm_wings" }
+local CASES = { "desolace_questline", "stv_questline", "westfall_chain", "sm_wings", "mornbrew" }
 
 local case = arg[1]
 if not case then
@@ -90,6 +90,34 @@ elseif case == "sm_wings" then
   DungeonGuide:SetDungeon("SMCathedral")
   for _ = 1, 20 do H.WoW.RunTimers() end
   Check("the Cathedral: Down the Scarlet Path", Item("pickup:261") ~= nil)
+elseif case == "mornbrew" then
+  -- Coldridge Valley: Scalding Mornbrew Delivery (five minutes, Nori
+  -- Pridedrift to Durnan Furcutter in Anvilmar) - its turn-in waited while
+  -- there were quest mobs close by (0.62.0).
+  local done = Without(H.TypicalDone(3, {}, "Alliance"), { 3364, 3365 })
+  local Pathwise = H.Load({ level = 5, mapID = 1426, x = 0.2498, y = 0.7596, done = done,
+    race = { "Dwarf", "Dwarf", 3 } })
+  local work = {}
+  for _, id in ipairs(H.ZoneQuests(1426, 5, 3, "Alliance", done)) do
+    if id ~= 3364 and id ~= 3365 then work[#work + 1] = H.LogEntry(id) end
+  end
+  Check("quests under way in Dun Morogh", #work >= 2)
+  local QuestAdvisor = Pathwise:GetModule("QuestAdvisor")
+  Check("Nori's quest is known as timed and never taken automatically", QuestAdvisor.TimeLimit(3364) == 300
+    and QuestAdvisor:IsSuggested(3364) == false)
+  H.SetLog(work)
+  local pickup = Position("pickup:3364")
+  Check("with quests under way, the delivery isn't the next step", pickup ~= 1)
+  local mornbrew = H.LogEntry(3364, true)
+  mornbrew.timer = 290
+  local log = { mornbrew }
+  for _, entry in ipairs(work) do log[#log + 1] = entry end
+  H.SetLog(log)
+  local first = H.Steps()[1]
+  local target = first and first.item.target
+  Check("taken: its turn-in is the first step", first and first.id == "quest:3364", first and first.id)
+  Check("... at Durnan Furcutter in Anvilmar", target and target.mapID == 1426 and math.abs(target.x - 0.2877) < 0.01
+    and math.abs(target.y - 0.6637) < 0.01)
 else
   print("FAIL unknown case " .. tostring(case))
   os.exit(1)

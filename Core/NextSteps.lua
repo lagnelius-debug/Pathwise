@@ -15,6 +15,7 @@ local NextSteps = Pathwise:NewModule("NextSteps")
 
 -- Shared priority scale, so modules interleave sensibly.
 NextSteps.PRIORITY = {
+  QUEST_TIMED = 98, -- a timed quest under way (QuestAdvisor): everything else waits
   AMMO_CRITICAL = 95,
   PET_UNHAPPY = 92,
   QUEST_TURN_IN = 90,

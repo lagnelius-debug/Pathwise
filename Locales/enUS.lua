@@ -249,6 +249,12 @@ L.QA_PICKUP_LEADS_AWAY = "It's turned in in %s, so it comes after the steps in t
 L.QA_QUESTLINE = "The questline you're on: before quests that are merely close by."
 L.QA_QUESTLINE_NEXT = "Next in the questline you're on (it follows the quest you just turned in)."
 L.QA_PICKUP_LEADS_ON = "It's turned in at %s (%s), away from here, so it comes after the quests around here."
+-- Timed quests (Scalding Mornbrew Delivery: five minutes).
+L.QA_TIMED_TURN_IN = "Hurry, turn in: %s (timed)"
+L.QA_TIMED_DO = "Hurry: %s (timed)"
+L.QA_TIMED_DETAIL = "A timed quest: go straight there - everything else waits until it's done."
+L.QA_PICKUP_TIMED = "A timed quest: once you take it, you have %d minutes to turn it in at %s. It comes after the steps around here and is never taken automatically - pick it up when you can go straight there."
+L.QA_PICKUP_TIMED_ANY = "A timed quest: once you take it, you have %d minutes to finish it. It comes after the steps around here and is never taken automatically - pick it up when you can get straight to it."
 L.TASK_PICKUP = "Get the quest from %s"
 L.ARROW_PICKUP = "Pick up: %s (%%s)"
 L.ZONE_RANGE = "%s (%d-%d)"

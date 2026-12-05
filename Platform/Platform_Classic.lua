@@ -682,7 +682,8 @@ end
 
 -- Returns quests, collapsedHeaders.
 -- quests: { { questID, title, level, zone, suggestedGroup, complete,
---             failed, objectives = { { text, type, finished, have, need } } } }
+--             failed, timeLeft, objectives = { { text, type, finished, have, need } } } }
+-- (timeLeft: seconds, for a timed quest - Platform.AddQuestTimers.)
 -- (type: "monster", "item", "object", "event", ...)
 -- zone is the quest log header the quest is listed under (localized; usually
 -- the zone name). Quests under a header the player collapsed are not
@@ -719,7 +720,38 @@ function Platform.GetQuestLog()
       }
     end
   end
+  Platform.AddQuestTimers(quests)
   return quests, collapsedHeaders
+end
+
+-- Timed quests (Scalding Mornbrew Delivery: five minutes): sets timeLeft
+-- (seconds) on the quests of GetQuestLog's list that have a timer running.
+-- C_QuestLog.GetTimeAllowed (total and elapsed) where the client has it,
+-- else the quest timer list (GetQuestTimers, in the order of
+-- GetQuestIndexForTimer's log indexes) - what the game's quest timer frame
+-- shows.
+function Platform.AddQuestTimers(quests)
+  if C_QuestLog and C_QuestLog.GetTimeAllowed then
+    for _, quest in ipairs(quests) do
+      if quest.questID then
+        local ok, total, elapsed = pcall(C_QuestLog.GetTimeAllowed, quest.questID)
+        if ok and type(total) == "number" and total > 0 then
+          quest.timeLeft = math.max(0, total - (tonumber(elapsed) or 0))
+        end
+      end
+    end
+  end
+  if GetQuestTimers and GetQuestIndexForTimer then
+    local timers = { GetQuestTimers() }
+    for i, seconds in ipairs(timers) do
+      local index = GetQuestIndexForTimer(i)
+      for _, quest in ipairs(quests) do
+        if quest.logIndex == index and not quest.timeLeft then
+          quest.timeLeft = tonumber(seconds)
+        end
+      end
+    end
+  end
 end
 
 -- Highest quest level below the player's that still gives decent XP is

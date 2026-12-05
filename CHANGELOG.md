@@ -3,6 +3,20 @@
 Newest first. The release workflow uses the section for the version it
 publishes as the release notes.
 
+## 0.62.0
+
+- Timed quests: once one is in your quest log (its timer running), it's
+  the first step in the To-do window, above everything else, marked
+  "Hurry" - no quest work close by and no "on the way" detours first.
+  Before, Scalding Mornbrew Delivery in Coldridge Valley (five minutes to
+  Durnan Furcutter in Anvilmar) waited while there were troggs to kill
+  around it, and the brew went cold.
+- A timed quest to pick up comes after the steps around it, says how
+  many minutes you'll have, and is never taken by auto-accept: you pick it
+  up when you can go straight there. Pathwise knows the timed quests of
+  Classic whose text gives the time, and learns any other one the first
+  time a character on your account takes it.
+
 ## 0.61.1
 
 - WoW Forever no longer warns "Binding header PATHWISE was attempted to be

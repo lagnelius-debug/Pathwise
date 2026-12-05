@@ -202,6 +202,61 @@ check("the quest work far away: the turn-in first", Order({ Quest(1, "The Boar H
   == "The Boar Hunter,A New Threat")
 
 ---------------------------------------------------------------------------
+section("Quests: timed quests")
+
+-- Reported: Scalding Mornbrew Delivery (five minutes to Anvilmar) - the
+-- steps sent the player elsewhere first.
+do
+  local P = NextSteps.PRIORITY
+  local function Timed(quest, seconds) quest.timeLeft = seconds return quest end
+  local function Plan(quests, pickups)
+    return QuestAdvisor.Plan(quests, 5, 4, here, Locate, pickups)
+  end
+  -- A timed turn-in 1500 yd away; work and a turn-in right here.
+  spots = { [1] = Spot(0.5 - 1500 / 3000, 0.5), [2] = Spot(0.5 + 40 / 3000, 0.5), [3] = Spot(0.5, 0.5 - 20 / 3000) }
+  local items = Plan({ Timed(Quest(1, "Scalding Mornbrew Delivery", true), 280), Quest(2, "A New Threat"),
+    Quest(3, "The Boar Hunter", true) })
+  check("a timed turn-in comes first, before work and a turn-in right here",
+    items[1].title == "Scalding Mornbrew Delivery" and items[1].priority == P.QUEST_TIMED, items[1].title)
+  check("... above every other kind of step", P.QUEST_TIMED > P.AMMO_CRITICAL and P.QUEST_TIMED > P.QUEST_TURN_IN)
+  check("... and says to hurry", Strip(items[1].text):find("^Hurry, turn in: %[5%] Scalding Mornbrew Delivery %(timed%)") ~= nil,
+    Strip(items[1].text))
+  check("... and why", items[1].detail[#items[1].detail]:find("timed quest", 1, true) ~= nil)
+  items = Plan({ Timed(Quest(1, "A Hunter's Boast"), 600), Quest(2, "A New Threat") })
+  check("a timed quest to do: first too", items[1].title == "A Hunter's Boast" and Strip(items[1].text):find("^Hurry: ") ~= nil)
+  -- Grouped with work close by, it would wait for the other quests.
+  spots[1] = Spot(0.5 + 60 / 3000, 0.5)
+  items = Plan({ Timed(Quest(1, "A Hunter's Boast"), 600), Quest(2, "A New Threat") })
+  check("never grouped with the quests next to it", items[1].title == "A Hunter's Boast" and items[1].members == nil)
+  local failed = Timed(Quest(1, "Scalding Mornbrew Delivery"), 0)
+  failed.failed = true
+  check("failed (the time ran out): the usual failed step", Plan({ failed })[1].priority == P.QUEST_FAILED)
+
+  -- Picking one up: last, never on the questline's priority, and why.
+  check("Scalding Mornbrew Delivery is known as timed (5 min)", QuestAdvisor.TimeLimit(3364) == 300
+    and QuestAdvisor.TimeLimit(7001) == nil and QuestAdvisor.TimeLimit(nil) == nil)
+  local function Mornbrew(questline)
+    return { questID = 3364, title = "Scalding Mornbrew Delivery", level = 5, giver = "Nori Pridedrift", distance = 30,
+      questline = questline, target = { mapID = 1438, x = 0.5, y = 0.5 + 30 / 3000, label = "Pick up" },
+      finishMapID = 1438, finishPoint = { mapID = 1438, x = 0.5, y = 0.5 + 80 / 3000, npcName = "Durnan Furcutter" } }
+  end
+  check("a timed pickup waits like one that leads away (even with its end close by)",
+    QuestAdvisor.PickupLeadsAway(Mornbrew()) == true)
+  spots = { [2] = Spot(0.5 + 500 / 3000, 0.5) }
+  for _, questline in ipairs({ false, true }) do
+    items = Plan({ Quest(2, "A New Threat") }, { Mornbrew(questline) })
+    local pickup
+    for _, item in ipairs(items) do if item.id == "pickup:3364" then pickup = item end end
+    check("the timed pickup after the quest work" .. (questline and ", on the questline too" or ""),
+      pickup and pickup.priority == P.QUEST_FAR and items[1].title == "A New Threat")
+    check("... and says it's timed" .. (questline and " (questline)" or ""), pickup and pickup.detail[2]
+      == "A timed quest: once you take it, you have 5 minutes to turn it in at Durnan Furcutter. It comes after the steps around here and is never taken automatically - pick it up when you can go straight there.",
+      pickup and pickup.detail[2])
+  end
+  spots = {}
+end
+
+---------------------------------------------------------------------------
 section("Quests: live updates")
 
 WoW.ClearChat()
@@ -295,4 +350,33 @@ do
   WoW.questLog = {}
   QA:ScheduleUpdate()
   WoW.RunTimers()
+end
+
+---------------------------------------------------------------------------
+section("Quests: timed quests in the log")
+
+do
+  local QA = Pathwise:GetModule("QuestAdvisor")
+  Pathwise.db.timedQuests = {}
+  UpdateLog({
+    { header = true, title = "Teldrassil" },
+    { title = "Some Quest", level = S.level, questID = 4243, objectives = { { text = "Boar slain: 1/5" } } },
+    { title = "A Timed Errand", level = S.level, questID = 4244, timer = 287, objectives = {} },
+  })
+  local first = NextSteps:GetItems()[1]
+  check("the game's quest timer: that quest is the first step", first and first.id == "quest:4244"
+    and first.priority == NextSteps.PRIORITY.QUEST_TIMED, first and first.id)
+  check("the timer is read from the log (Platform)", Pathwise.Platform.GetQuestLog()[2].timeLeft == 287)
+  check("a timed quest seen is remembered for the account", Pathwise.db.timedQuests[4244] == 287
+    and QA.TimeLimit(4244) == 287)
+  check("a timed quest is never taken automatically", QA:IsSuggested(3364) == false and QA:IsSuggested(4244) == false)
+  -- WoW Forever's client: C_QuestLog.GetTimeAllowed (total, elapsed).
+  local saved = C_QuestLog
+  C_QuestLog = setmetatable({ GetTimeAllowed = function(id) if id == 4243 then return 300, 120 end end },
+    { __index = saved })
+  local log = Pathwise.Platform.GetQuestLog()
+  check("C_QuestLog.GetTimeAllowed: total minus elapsed", log[1].timeLeft == 180 and log[2].timeLeft == 287)
+  C_QuestLog = saved
+  Pathwise.db.timedQuests = {}
+  UpdateLog({})
 end
