@@ -5,18 +5,25 @@ local addonName, Pathwise = ...
 -- point at quest turn-in NPCs and at the nearest spawn of what a quest still
 -- needs, from the moment the quest is accepted.
 --
--- Uses only QuestieDB's documented public API (LibQuestieDB, see
--- https://github.com/Questie/QuestieDB/blob/master/docs/api.md). Nothing is
--- copied; data is read at runtime. Every call is protected, so a QuestieDB
--- change can only switch the integration off, never break Pathwise.
+-- Uses only QuestieDB's documented public API (the library GetLibQuestieDB
+-- returns, see https://github.com/Questie/QuestieDB/blob/master/docs/api.md).
+-- Nothing is copied; data is read at runtime. Every call is protected, so a
+-- QuestieDB change can only switch the integration off, never break
+-- Pathwise.
 
 local L = Pathwise.L
 local Platform = Pathwise.Platform
 
 local QuestieData = Pathwise:NewModule("QuestieData")
 
--- We only use Get(id, key) and Support.Get("ZoneDB"), available since
--- contract 1.
+-- QuestieDB 1.1.12 and newer: GetLibQuestieDB(contract, addonName) hands
+-- out the library, so QuestieDB knows which addon asks for which contract
+-- and can name it when an update is needed. Pathwise asks for contract 6,
+-- the first with GetLibQuestieDB (it uses only Get(id, key), GetAllIds and
+-- Support.Get("ZoneDB"), there since contract 1).
+local CONTRACT = 6
+-- An older QuestieDB: its LibQuestieDB global (going away), checked with
+-- RequireContract for what Pathwise uses.
 local REQUIRED_CONTRACT = 1
 
 local lib            -- LibQuestieDB once loaded, false if unusable
@@ -35,18 +42,33 @@ local function MergeZoneTable(target, source)
   end
 end
 
--- Returns LibQuestieDB if it is loaded and compatible. A missing library is
--- checked again next time; an incompatible one disables the integration.
+-- Returns QuestieDB's library if it is loaded and compatible. A missing
+-- library is checked again next time; an incompatible one disables the
+-- integration. GetLibQuestieDB is asked once: when it refuses the contract,
+-- QuestieDB tells the player what to update, and the global isn't read
+-- instead.
 local function Load()
   if lib ~= nil then
     return lib or nil
   end
-  local candidate = _G.LibQuestieDB
-  if type(candidate) ~= "table" then
-    return nil
+  local candidate, asked
+  if type(GetLibQuestieDB) == "function" then
+    asked = true
+    local ok, result = pcall(GetLibQuestieDB, CONTRACT, addonName)
+    candidate = ok and result or nil
+    if type(candidate) ~= "table" then
+      lib = false
+      QuestieData:Debug("QuestieDB refused contract " .. CONTRACT .. "; integration off.")
+      return nil
+    end
+  else
+    candidate = _G.LibQuestieDB
+    if type(candidate) ~= "table" then
+      return nil
+    end
   end
   local ok = pcall(function()
-    if candidate.RequireContract and not candidate.RequireContract(REQUIRED_CONTRACT) then
+    if not asked and candidate.RequireContract and not candidate.RequireContract(REQUIRED_CONTRACT) then
       error("contract")
     end
     local zoneDB = candidate.Support.Get("ZoneDB")

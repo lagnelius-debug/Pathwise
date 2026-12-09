@@ -156,22 +156,26 @@ for i = 2, #WoW.errors do
   print("  error: " .. tostring(WoW.errors[i]))
 end
 
--- WoW Forever runs in its own Lua process (fresh globals).
-section("WoW Forever")
+-- WoW Forever and QuestieDB's library (a fresh Pathwise for each case) run
+-- in Lua processes of their own (fresh globals).
 local interpreter = arg and arg[-1] or "lua5.1"
-local forever = io.popen(interpreter .. " tests/run_forever.lua 2>&1")
-local foreverOutput = forever:read("*a")
-forever:close()
-local foreverPassed, foreverFailed = foreverOutput:match("(%d+) passed, (%d+) failed%s*$")
-for line in foreverOutput:gmatch("[^\n]+") do
-  if not line:match("^%d+ passed, %d+ failed$") then
-    print(line)
+for _, suite in ipairs({ { "WoW Forever", "tests/run_forever.lua" },
+  { "QuestieDB's library", "tests/run_questiedb_lib.lua" } }) do
+  section(suite[1])
+  local process = io.popen(interpreter .. " " .. suite[2] .. " 2>&1")
+  local output = process:read("*a")
+  process:close()
+  local suitePassed, suiteFailed = output:match("(%d+) passed, (%d+) failed%s*$")
+  for line in output:gmatch("[^\n]+") do
+    if not line:match("^%d+ passed, %d+ failed$") then
+      print(line)
+    end
   end
-end
-if foreverPassed then
-  passed, failed = passed + tonumber(foreverPassed), failed + tonumber(foreverFailed)
-else
-  check("tests/run_forever.lua ran to the end", false)
+  if suitePassed then
+    passed, failed = passed + tonumber(suitePassed), failed + tonumber(suiteFailed)
+  else
+    check(suite[2] .. " ran to the end", false)
+  end
 end
 
 print(string.format("%d passed, %d failed", passed, failed))

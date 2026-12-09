@@ -10,7 +10,8 @@ After every change (the project skill `pathwise-release` in
 the version bump and for checking the release; tools/release.sh is
 outdated, as it pushes a tag):
 1. Run the offline tests: `lua5.1 tests/run.lua` (all must pass; it also
-   runs the Forever suite, tests/run_forever.lua, in its own process), and
+   runs the Forever suite, tests/run_forever.lua, and the QuestieDB library
+   cases, tests/run_questiedb_lib.lua, each in its own process), and
    the real-data simulations: `tests/sim/run.sh` (it fetches QuestieDB at a
    pinned commit into tests/sim/.cache the first time; 140 zone, dungeon
    and language scenarios plus the reported cases in
