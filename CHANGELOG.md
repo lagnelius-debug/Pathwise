@@ -3,6 +3,17 @@
 Newest first. The release workflow uses the section for the version it
 publishes as the release notes.
 
+## 0.62.1
+
+- Pathwise now gets QuestieDB through GetLibQuestieDB, the way QuestieDB
+  1.1.12 and newer hand out their library, instead of the LibQuestieDB
+  global that QuestieDB is retiring. A later QuestieDB will name in chat
+  each addon that still reads the global; Pathwise won't be one of them.
+  Nothing changes in the game: quest arrows and pickups work as before,
+  and with a QuestieDB older than 1.1.12 Pathwise still uses the global.
+  Thanks to QuestieDB's maintainer for the report. (Prepared by the
+  nightly agent, issue #15.)
+
 ## 0.62.0
 
 - Timed quests: once one is in your quest log (its timer running), it's
