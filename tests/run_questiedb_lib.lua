@@ -44,17 +44,22 @@ end
 
 -- QuestieDB 1.1.12 and newer: asked by name for contract 6.
 local calls = {}
+LibQuestieDB = WatchedGlobal(Library())
+-- (RequireContract is for the global's readers: not asked here.)
+local requireAsked = false
+local offered = Library()
+offered.RequireContract = function() requireAsked = true return false end
 GetLibQuestieDB = function(contract, addonName)
   calls[#calls + 1] = { contract, addonName }
-  return Library()
+  return offered
 end
-LibQuestieDB = WatchedGlobal(Library())
 local QuestieData = Fresh()
 check("GetLibQuestieDB: QuestieDB is used", QuestieData:IsAvailable() and QuestieData:AreaToUiMap(141) == 1438)
 check("... asked for contract 6, with the addon's name", #calls == 1 and calls[1][1] == 6 and calls[1][2] == "Pathwise")
 QuestieData:IsAvailable()
 check("... asked once", #calls == 1)
 check("... and the LibQuestieDB global never read", globalReads == 0)
+check("... nor RequireContract asked", not requireAsked)
 
 -- Refused (an incompatible QuestieDB): off, without falling back to the
 -- global, and not asked again (QuestieDB tells the player once).
@@ -70,9 +75,15 @@ check("... asked once", #calls == 1)
 check("... and the global not read instead", globalReads == 0)
 
 -- A GetLibQuestieDB that raises an error: off, Pathwise keeps working.
-GetLibQuestieDB = function() error("broken") end
+calls = {}
+GetLibQuestieDB = function(contract, addonName)
+  calls[#calls + 1] = { contract, addonName }
+  error("broken")
+end
 QuestieData = Fresh()
 check("an error from GetLibQuestieDB: the integration is off", not QuestieData:IsAvailable())
+QuestieData:IsAvailable()
+check("... asked once, and the global not read instead", #calls == 1 and globalReads == 0)
 
 -- A QuestieDB from before 1.1.12: the global, with RequireContract.
 GetLibQuestieDB = nil

@@ -19,14 +19,17 @@ local QuestieData = Pathwise:NewModule("QuestieData")
 -- QuestieDB 1.1.12 and newer: GetLibQuestieDB(contract, addonName) hands
 -- out the library, so QuestieDB knows which addon asks for which contract
 -- and can name it when an update is needed. Pathwise asks for contract 6,
--- the first with GetLibQuestieDB (it uses only Get(id, key), GetAllIds and
--- Support.Get("ZoneDB"), there since contract 1).
+-- the first with GetLibQuestieDB. What it reads: the entities' Get(id, key)
+-- and GetAllIds and Support.Get("ZoneDB").private's area-to-map tables
+-- (since contract 1), and Enum.raceMaskById (contract 3; without it the
+-- race masks fall back to Pathwise's own).
 local CONTRACT = 6
 -- An older QuestieDB: its LibQuestieDB global (going away), checked with
 -- RequireContract for what Pathwise uses.
 local REQUIRED_CONTRACT = 1
 
-local lib            -- LibQuestieDB once loaded, false if unusable
+local lib            -- QuestieDB's library once loaded (from GetLibQuestieDB, or the
+                     -- LibQuestieDB global on an older QuestieDB), false if unusable
 local areaToUiMap    -- [AreaId] = UiMapId
 
 -- Merges a QuestieDB zone table (a Lua source string or a table) into target.
@@ -54,13 +57,16 @@ local function Load()
   local candidate, asked
   if type(GetLibQuestieDB) == "function" then
     asked = true
+    -- (Not the global after an error either: QuestieDB names the addons
+    -- that read it.)
     local ok, result = pcall(GetLibQuestieDB, CONTRACT, addonName)
-    candidate = ok and result or nil
-    if type(candidate) ~= "table" then
+    if not ok or type(result) ~= "table" then
       lib = false
-      QuestieData:Debug("QuestieDB refused contract " .. CONTRACT .. "; integration off.")
+      QuestieData:Debug(ok and ("QuestieDB refused contract " .. CONTRACT .. "; integration off.")
+        or ("GetLibQuestieDB failed (" .. tostring(result) .. "); integration off."))
       return nil
     end
+    candidate = result
   else
     candidate = _G.LibQuestieDB
     if type(candidate) ~= "table" then
